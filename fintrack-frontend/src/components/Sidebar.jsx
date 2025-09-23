@@ -1,0 +1,27 @@
+import React from 'react';
+import { Button } from './ui/button';
+import { LayoutDashboard, Wallet, Target } from 'lucide-react';
+
+const Sidebar = ({ activeView, setActiveView }) => {
+    return (
+        <div className="h-full p-4 flex flex-col">
+            <h2 className="text-2xl font-bold mb-4">FinTrack</h2>
+            <nav className="flex flex-col space-y-2">
+                <Button variant={activeView === 'dashboard' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => setActiveView('dashboard')}>
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Dashboard
+                </Button>
+                <Button variant={activeView === 'budgets' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => setActiveView('budgets')}>
+                    <Wallet className="mr-2 h-4 w-4" />
+                    Budgets
+                </Button>
+                <Button variant={activeView === 'goals' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => setActiveView('goals')}>
+                    <Target className="mr-2 h-4 w-4" />
+                    Goals
+                </Button>
+            </nav>
+        </div>
+    );
+};
+
+export default Sidebar;

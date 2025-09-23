@@ -9,6 +9,7 @@ from src.models.user import db
 from src.routes.user import user_bp
 from src.routes.budget import budget_bp
 from src.routes.auth import auth_bp
+from src.routes.goal import goal_bp
 
 app = Flask(__name__, static_folder=os.path.join(os.path.dirname(__file__), 'static'))
 app.config['SECRET_KEY'] = 'fintrack-sa-secret-key-2025'
@@ -20,6 +21,7 @@ CORS(app, origins="*", allow_headers=["Content-Type", "Authorization"])
 app.register_blueprint(user_bp, url_prefix='/api')
 app.register_blueprint(budget_bp, url_prefix='/api')
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
+app.register_blueprint(goal_bp, url_prefix='/api')
 
 # Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{os.path.join(os.path.dirname(__file__), 'database', 'app.db')}"
@@ -28,6 +30,7 @@ db.init_app(app)
 
 # Import all models to ensure they are registered
 from src.models.budget import Budget, BudgetItem
+from src.models.goal import Goal
 
 with app.app_context():
     db.create_all()
