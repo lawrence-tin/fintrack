@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import Sidebar from '@/components/Sidebar';
 import Goals from '@/components/Goals';
+import Notifications from '@/components/Notifications';
 
 const Dashboard = () => {
     const { user, logout, token } = useAuth();
@@ -172,6 +173,10 @@ const Dashboard = () => {
 
                     {activeView === 'goals' && (
                         <Goals translations={translations} />
+                    )}
+
+                    {activeView === 'notifications' && (
+                        <Notifications translations={translations} />
                     )}
                 </div>
             </ResizablePanel>
