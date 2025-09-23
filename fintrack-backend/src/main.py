@@ -12,6 +12,7 @@ from src.routes.budget import budget_bp
 from src.routes.auth import auth_bp
 from src.routes.goal import goal_bp
 from src.routes.notification import notification_bp
+from src.routes.forecasting import forecasting_bp
 
 app = Flask(__name__, static_folder=os.path.join(os.path.dirname(__file__), 'static'))
 app.config['SECRET_KEY'] = 'fintrack-sa-secret-key-2025'
@@ -25,6 +26,7 @@ app.register_blueprint(budget_bp, url_prefix='/api')
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(goal_bp, url_prefix='/api')
 app.register_blueprint(notification_bp, url_prefix='/api')
+app.register_blueprint(forecasting_bp, url_prefix='/api')
 
 scheduler = BackgroundScheduler()
 

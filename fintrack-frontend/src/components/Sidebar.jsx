@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from './ui/button';
-import { LayoutDashboard, Wallet, Target, Bell } from 'lucide-react';
+import { LayoutDashboard, Wallet, Target, Bell, LineChart } from 'lucide-react';
 
 const Sidebar = ({ activeView, setActiveView }) => {
     return (
@@ -22,6 +22,10 @@ const Sidebar = ({ activeView, setActiveView }) => {
                 <Button variant={activeView === 'notifications' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => setActiveView('notifications')}>
                     <Bell className="mr-2 h-4 w-4" />
                     Notifications
+                </Button>
+                <Button variant={activeView === 'forecasting' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => setActiveView('forecasting')}>
+                    <LineChart className="mr-2 h-4 w-4" />
+                    Forecasting
                 </Button>
             </nav>
         </div>

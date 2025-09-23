@@ -11,6 +11,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/componen
 import Sidebar from '@/components/Sidebar';
 import Goals from '@/components/Goals';
 import Notifications from '@/components/Notifications';
+import Forecasting from '@/components/Forecasting';
 
 const Dashboard = () => {
     const { user, logout, token } = useAuth();
@@ -177,6 +178,10 @@ const Dashboard = () => {
 
                     {activeView === 'notifications' && (
                         <Notifications translations={translations} />
+                    )}
+
+                    {activeView === 'forecasting' && (
+                        <Forecasting translations={translations} />
                     )}
                 </div>
             </ResizablePanel>
