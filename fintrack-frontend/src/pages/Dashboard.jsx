@@ -5,22 +5,33 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '../co
 import BudgetForm from '../components/BudgetForm';
 import BudgetDashboardComponent from '../components/BudgetDashboard'; // Renamed to avoid conflict
 import useTranslations from '../hooks/useTranslations';
-import { Plus, LayoutDashboard } from 'lucide-react';
+import { useIsMobile } from '../hooks/use-mobile';
+import { Plus, LayoutDashboard, Menu } from 'lucide-react';
 import { toast } from 'sonner';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import Sidebar from '@/components/Sidebar';
 import Goals from '@/components/Goals';
 import Notifications from '@/components/Notifications';
 import Forecasting from '@/components/Forecasting';
+import Transactions from '@/components/Transactions';
+import LanguageSelector from '../components/LanguageSelector';
 
 const Dashboard = () => {
     const { user, logout, token } = useAuth();
-    const { translations } = useTranslations();
+    const { translations, currentLanguage, changeLanguage } = useTranslations();
     const [budgets, setBudgets] = useState([]);
     const [selectedBudget, setSelectedBudget] = useState(null);
     const [showBudgetForm, setShowBudgetForm] = useState(false);
     const [loadingBudgets, setLoadingBudgets] = useState(true);
     const [activeView, setActiveView] = useState('dashboard');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const isMobile = useIsMobile();
+
+    useEffect(() => {
+        if (!isMobile) {
+            setIsSidebarOpen(false);
+        }
+    }, [isMobile]);
 
     const fetchBudgets = async () => {
         if (!token) {
@@ -88,16 +99,34 @@ const Dashboard = () => {
     }
 
     return (
-        <ResizablePanelGroup direction="horizontal" className="min-h-screen">
-            <ResizablePanel defaultSize={20}>
-                <Sidebar activeView={activeView} setActiveView={setActiveView} />
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={80}>
-                <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-8">
-                    <div className="flex justify-between items-center mb-8">
+        <div className="relative min-h-screen">
+            {/* Mobile Menu Button */}
+            <div className="md:hidden absolute top-4 left-4 z-50">
+                <Button variant="outline" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
+                    <Menu className="h-6 w-6" />
+                </Button>
+            </div>
+
+            <ResizablePanelGroup
+                direction="horizontal"
+                className="min-h-screen"
+            >
+                <ResizablePanel
+                    defaultSize={20}
+                    minSize={15}
+                    maxSize={30}
+                    collapsible={true}
+                    collapsedSize={0}
+                    className={`transition-all duration-300 ease-in-out ${isSidebarOpen ? 'block' : 'hidden'} md:block`}
+                >
+                    <Sidebar activeView={activeView} setActiveView={setActiveView} setIsSidebarOpen={setIsSidebarOpen} translations={translations} />
+                </ResizablePanel>
+                <ResizableHandle className="md:block hidden" withHandle />
+                <ResizablePanel defaultSize={80}>
+                    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-8 md:pt-8">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
                         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{translations.dashboard || 'Dashboard'}</h1>
-                        <div className="flex space-x-2">
+                        <div className="flex flex-wrap items-center space-x-2">
                             {budgets.length > 0 && !showBudgetForm && (
                                 <Button onClick={() => setShowBudgetForm(true)} variant="outline">
                                     <Plus className="h-4 w-4 mr-2" />
@@ -111,6 +140,7 @@ const Dashboard = () => {
                                 </Button>
                             )}
                             <Button onClick={logout} variant="outline">{translations.logout || 'Logout'}</Button>
+                            <LanguageSelector currentLanguage={currentLanguage} onLanguageChange={changeLanguage} />
                         </div>
                     </div>
 
@@ -183,9 +213,14 @@ const Dashboard = () => {
                     {activeView === 'forecasting' && (
                         <Forecasting translations={translations} />
                     )}
+
+                    {activeView === 'transactions' && (
+                        <Transactions translations={translations} />
+                    )}
                 </div>
             </ResizablePanel>
         </ResizablePanelGroup>
+    </div>
     );
 };
 

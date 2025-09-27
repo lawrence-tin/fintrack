@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from src.models.user import db
 from src.models.goal import Goal
+from src.models.goal_contribution import GoalContribution
 from src.routes.auth import token_required
 from datetime import datetime
 
@@ -76,3 +77,33 @@ def delete_goal(user_id, goal_id):
     db.session.delete(goal)
     db.session.commit()
     return '', 204
+
+@goal_bp.route('/goals/<int:goal_id>/contribute', methods=['POST'])
+@token_required
+def add_contribution(user_id, goal_id):
+    goal = Goal.query.filter_by(id=goal_id, user_id=user_id).first_or_404()
+    data = request.get_json()
+    amount = data.get('amount')
+
+    if not amount or not isinstance(amount, (int, float)) or amount <= 0:
+        return jsonify({'error': 'A valid positive amount is required'}), 400
+
+    contribution = GoalContribution(
+        goal_id=goal.id,
+        amount=amount
+    )
+
+    goal.current_amount += amount
+
+    db.session.add(contribution)
+    db.session.commit()
+
+    return jsonify(goal.to_dict())
+
+@goal_bp.route('/goals/<int:goal_id>/contributions', methods=['GET'])
+@token_required
+def get_contributions(user_id, goal_id):
+    goal = Goal.query.filter_by(id=goal_id, user_id=user_id).first_or_404()
+    contributions = [c.to_dict() for c in goal.contributions]
+    return jsonify(contributions)
+

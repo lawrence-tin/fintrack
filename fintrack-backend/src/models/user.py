@@ -6,7 +6,7 @@ class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=True)  # Nullable for MVP compatibility
+    password_hash = db.Column(db.String(255), nullable=False)
     preferred_language = db.Column(db.String(2), default='en')  # 'en', 'af', 'zu'
 
     def __repr__(self):

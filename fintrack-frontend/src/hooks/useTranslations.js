@@ -246,31 +246,35 @@ const translations = {
 }
 
 const useTranslations = () => {
-  const [currentLanguage, setCurrentLanguage] = useState('en')
+  const [currentLanguage, setCurrentLanguage] = useState('en');
+  const [translationsData, setTranslationsData] = useState({}); // To hold the reactive translations
 
   useEffect(() => {
     // Load saved language preference
-    const savedLanguage = localStorage.getItem('fintrack_language')
+    const savedLanguage = localStorage.getItem('fintrack_language');
     if (savedLanguage && translations[savedLanguage]) {
-      setCurrentLanguage(savedLanguage)
+      setCurrentLanguage(savedLanguage);
     }
-  }, [])
+  }, []);
+
+  useEffect(() => {
+    // Update the reactive translationsData when currentLanguage changes
+    setTranslationsData(translations[currentLanguage] || translations.en);
+  }, [currentLanguage]); // Depend on currentLanguage
 
   const changeLanguage = (languageCode) => {
     if (translations[languageCode]) {
-      setCurrentLanguage(languageCode)
-      localStorage.setItem('fintrack_language', languageCode)
+      setCurrentLanguage(languageCode);
+      localStorage.setItem('fintrack_language', languageCode);
     }
-  }
-
-  const t = translations[currentLanguage] || translations.en
+  };
 
   return {
     currentLanguage,
     changeLanguage,
-    translations: t
-  }
-}
+    translations: translationsData // Return the reactive translationsData
+  };
+};
 
 export default useTranslations
 

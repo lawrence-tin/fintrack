@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-const BudgetForm = ({ onBudgetCreated, translations }) => {
+const BudgetForm = ({ onBudgetCreated, translations, token }) => {
   const [formData, setFormData] = useState({
     name: '',
     start_date: '',
@@ -93,22 +93,28 @@ const BudgetForm = ({ onBudgetCreated, translations }) => {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    console.log('handleSubmit triggered');
+    e.preventDefault();
+    console.log('Default prevented');
     
-    const errors = validateForm()
+    const errors = validateForm();
+    console.log('Validation errors:', errors);
     if (errors.length > 0) {
-      errors.forEach(error => toast.error(error))
-      return
+      console.log('Validation failed, showing toasts');
+      errors.forEach(error => toast.error(error));
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
+    console.log('Loading set to true');
     
     try {
-      const token = localStorage.getItem('fintrack_token')
       if (!token) {
-        toast.error(translations.loginRequired || 'Please login first')
-        return
+        console.log('Token is missing');
+        toast.error(translations.loginRequired || 'Please login first');
+        return;
       }
+      console.log('Token is present, proceeding with fetch');
 
       const budgetData = {
         ...formData,

@@ -38,7 +38,7 @@ class Budget(db.Model):
     def calculate_variance(self):
         """Calculate the variance between expected and actual spending."""
         total_expected = sum(item.expected_amount for item in self.items)
-        total_actual = sum(item.actual_amount for item in self.items)
+        total_actual = sum(sum(t.amount for t in item.transactions) for item in self.items)
         variance = total_actual - total_expected
         variance_percentage = (variance / total_expected * 100) if total_expected > 0 else 0
         
@@ -56,22 +56,23 @@ class BudgetItem(db.Model):
     budget_id = db.Column(db.Integer, db.ForeignKey('budgets.id'), nullable=False)
     name = db.Column(db.String(100), nullable=False)
     expected_amount = db.Column(db.Float, nullable=True, default=0.0)
-
-    actual_amount = db.Column(db.Float, default=0.0)
     percentage = db.Column(db.Float, nullable=True)  # Used for percentage split method
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    transactions = db.relationship('Transaction', back_populates='budget_item', lazy='dynamic')
     
     def __repr__(self):
         return f'<BudgetItem {self.name}>'
     
     def to_dict(self):
+        actual = sum(t.amount for t in self.transactions)
         return {
             'id': self.id,
             'budget_id': self.budget_id,
             'name': self.name,
             'expected_amount': self.expected_amount,
-            'actual_amount': self.actual_amount,
+            'actual_amount': actual,
             'percentage': self.percentage,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
@@ -79,7 +80,8 @@ class BudgetItem(db.Model):
     
     def get_variance(self):
         """Calculate variance for this specific item."""
-        variance = self.actual_amount - self.expected_amount
+        actual = sum(t.amount for t in self.transactions)
+        variance = actual - self.expected_amount
         variance_percentage = (variance / self.expected_amount * 100) if self.expected_amount > 0 else 0
         return {
             'variance': variance,

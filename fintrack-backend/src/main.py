@@ -13,6 +13,7 @@ from src.routes.auth import auth_bp
 from src.routes.goal import goal_bp
 from src.routes.notification import notification_bp
 from src.routes.forecasting import forecasting_bp
+from src.routes.transactions import transactions_bp
 
 app = Flask(__name__, static_folder=os.path.join(os.path.dirname(__file__), 'static'))
 app.config['SECRET_KEY'] = 'fintrack-sa-secret-key-2025'
@@ -27,6 +28,7 @@ app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(goal_bp, url_prefix='/api')
 app.register_blueprint(notification_bp, url_prefix='/api')
 app.register_blueprint(forecasting_bp, url_prefix='/api')
+app.register_blueprint(transactions_bp, url_prefix='/api')
 
 scheduler = BackgroundScheduler()
 
@@ -39,7 +41,7 @@ def check_budget_status():
 
             if budget:
                 total_expected = sum(item.expected_amount for item in budget.items)
-                total_actual = sum(item.actual_amount for item in budget.items)
+                total_actual = sum(sum(t.amount for t in item.transactions) for item in budget.items)
 
                 if total_expected > 0:
                     percentage_spent = (total_actual / total_expected) * 100
@@ -80,9 +82,16 @@ from src.models.notification import Notification
 with app.app_context():
     db.create_all()
 
+@app.route('/test-backend')
+def test_backend():
+    return "Backend is reachable!", 200
+
 @app.route('/', defaults={'path': ''})
 @app.route('/<path:path>')
 def serve(path):
+    if path.startswith('api/'):
+        return "API route not handled by blueprint", 404
+
     static_folder_path = app.static_folder
     if static_folder_path is None:
             return "Static folder not configured", 404

@@ -37,6 +37,10 @@ def token_required(f):
     """Decorator to require valid JWT token."""
     @wraps(f)
     def decorated(*args, **kwargs):
+        # Allow OPTIONS requests to pass through for CORS preflight
+        if request.method == 'OPTIONS':
+            return f(*args, **kwargs)
+
         token = None
         
         # Get token from Authorization header
@@ -57,7 +61,7 @@ def token_required(f):
         
         # Add user info to request context
         request.current_user = payload
-        return f(*args, **kwargs)
+        return f(*args, **kwargs, user_id=payload['user_id'])
     
     return decorated
 
@@ -151,37 +155,12 @@ def login():
 
 @auth_bp.route('/verify', methods=['GET'])
 @token_required
-def verify():
+def verify(user_id):
     """Verify token validity."""
     return jsonify({
         'message': 'Token is valid',
         'user': request.current_user
     })
 
-@auth_bp.route('/demo-token', methods=['GET'])
-def get_demo_token():
-    """Get demo token for MVP testing (remove in production)."""
-    try:
-        # Create or get demo user
-        user = User.query.filter_by(username='demo').first()
-        if not user:
-            password_hash = generate_password_hash('demo123')
-            user = User(
-                username='demo',
-                email='demo@fintrack.sa',
-                password_hash=password_hash
-            )
-            db.session.add(user)
-            db.session.commit()
-        
-        token = create_access_token(user.id, user.username)
-        
-        return jsonify({
-            'access_token': token,
-            'user': user.to_dict(),
-            'message': 'Demo token generated'
-        })
-    
-    except Exception as e:
-        return jsonify({'error': 'Failed to generate demo token', 'details': str(e)}), 500
+
 

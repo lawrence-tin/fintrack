@@ -12,6 +12,8 @@ class Goal(db.Model):
     target_date = db.Column(db.Date, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    contributions = db.relationship('GoalContribution', back_populates='goal', cascade='all, delete-orphan')
+
     def to_dict(self):
         return {
             'id': self.id,
