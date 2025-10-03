@@ -1,0 +1,9 @@
+SQLALCHEMY_DATABASE_URI	sqlite:////home/smartboo/fintrack-backend/src/database/app.db
+
+Execute python script: install_deps.py
+
+Application root: fintrack-backend
+
+Application startup file: src/main.py
+
+Application Entry point: app

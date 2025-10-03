@@ -26,6 +26,7 @@ from src.models.goal import Goal
 from src.models.notification import Notification
 from src.models.goal_contribution import GoalContribution
 from src.models.transaction import Transaction
+from src.models.recurring_transaction import RecurringTransaction
 
 target_metadata = db.metadata
 

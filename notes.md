@@ -64,3 +64,33 @@ These changes will make the feature more engaging and useful right away.
 - **Goal Categorization & Icons:** Allow users to categorize goals (e.g., "Vacation," "Emergency Fund").
 - **Automated Progress Tracking:** Link goals to specific savings accounts or budgets.
 - **Smart Suggestions:** Recommend contribution amounts and timelines.
+
+# Recurring Transactions Management
+
+## Feature Description
+
+This feature allows users to define and manage transactions that occur on a regular schedule (e.g., monthly rent, weekly salary, daily coffee subscription). By tracking recurring transactions, users can automate their financial planning, improve forecasting accuracy, and gain better insight into their predictable income and expenses.
+
+## Core Functionality
+
+-   **CRUD Operations:** Users can Create, Read, Update, and Delete recurring transaction entries.
+-   **Detailed Scheduling:** Each recurring transaction includes:
+    *   A description (e.g., "Monthly Rent", "Gym Membership").
+    *   An amount.
+    *   A frequency (e.g., "daily", "weekly", "monthly", "yearly").
+    *   A start date.
+    *   An optional end date.
+    *   An optional link to a `BudgetItem` for automatic categorization.
+-   **Categorization:** Recurring transactions can be assigned to specific budget items, ensuring that predictable income and expenses are automatically factored into budget tracking.
+
+## Value Proposition
+
+-   **Automated Planning:** Reduces manual data entry for regular financial events.
+-   **Improved Forecasting:** Provides a clearer picture of future cash flow by accounting for predictable transactions.
+-   **Better Budget Adherence:** Helps users stay on track with their budgets by pre-populating expected recurring items.
+
+## Future Enhancements
+
+-   **Automatic Transaction Generation:** Automatically create `Transaction` records in the main transactions list based on the recurring schedule.
+-   **Calendar View:** Visualize recurring transactions on a calendar for better planning.
+-   **Reminders/Notifications:** Alert users about upcoming recurring transactions.

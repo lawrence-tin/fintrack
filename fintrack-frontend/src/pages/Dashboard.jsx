@@ -14,6 +14,7 @@ import Goals from '@/components/Goals';
 import Notifications from '@/components/Notifications';
 import Forecasting from '@/components/Forecasting';
 import Transactions from '@/components/Transactions';
+import RecurringTransactions from '@/components/RecurringTransactions';
 import LanguageSelector from '../components/LanguageSelector';
 
 const Dashboard = () => {
@@ -144,78 +145,84 @@ const Dashboard = () => {
                         </div>
                     </div>
 
-                    {activeView === 'dashboard' && (
+                    {/* Render BudgetForm if showBudgetForm is true, otherwise render active view components */}
+                    {showBudgetForm ? (
+                        <BudgetForm onBudgetCreated={handleBudgetCreated} translations={translations} token={token} />
+                    ) : (
                         <>
-                            <Card className="mb-8">
-                                <CardHeader>
-                                    <CardTitle>{translations.welcome || 'Welcome,'} {user ? user.username : 'Guest'}!</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <p className="text-gray-700 dark:text-gray-300">{translations.dashboardDescription || 'This is your personal finance dashboard. Here you can manage your budgets, track expenses, and gain insights into your financial health.'}</p>
-                                    {!budgets.length && (
-                                        <p className="mt-4 text-gray-700 dark:text-gray-300">{translations.noBudgetPrompt || 'Start by creating your first budget.'}</p>
-                                    )}
-                                </CardContent>
-                            </Card>
-
-                            {showBudgetForm ? (
-                                <BudgetForm onBudgetCreated={handleBudgetCreated} translations={translations} token={token} />
-                            ) : (
+                            {activeView === 'dashboard' && (
                                 selectedBudget ? (
                                     <BudgetDashboardComponent budget={selectedBudget} onBudgetUpdated={handleBudgetUpdated} translations={translations} token={token} />
                                 ) : (
-                                    <Card className="w-full max-w-4xl mx-auto">
-                                        <CardContent className="flex items-center justify-center h-64">
-                                            <p className="text-muted-foreground">{translations.noBudgetSelected || 'No budget selected. Create a new budget or select from your list.'}</p>
-                                        </CardContent>
-                                    </Card>
-                                )
-                            )}
-                        </>
-                    )}
-
-                    {activeView === 'budgets' && (
-                        <Card className="mt-8">
-                            <CardHeader>
-                                <CardTitle>{translations.yourBudgets || 'Your Budgets'}</CardTitle>
-                                <CardDescription>{translations.selectBudget || 'Select a budget to view or manage.'}</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {budgets.map((b) => (
-                                        <Card
-                                            key={b.id}
-                                            className={`cursor-pointer hover:border-primary`}
-                                            onClick={() => handleBudgetSelect(b)}
-                                        >
+                                    <>
+                                        <Card className="mb-8">
                                             <CardHeader>
-                                                <CardTitle>{b.name}</CardTitle>
-                                                <CardDescription>{new Date(b.start_date).toLocaleDateString()} - {new Date(b.end_date).toLocaleDateString()}</CardDescription>
+                                                <CardTitle>{translations.welcome || 'Welcome,'} {user ? user.username : 'Guest'}!</CardTitle>
                                             </CardHeader>
                                             <CardContent>
-                                                <p>{translations.totalAmount || 'Total Amount'}: {new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(b.total_amount)}</p>
+                                                <p className="text-gray-700 dark:text-gray-300">{translations.dashboardDescription || 'This is your personal finance dashboard. Here you can manage your budgets, track expenses, and gain insights into your financial health.'}</p>
+                                                {!budgets.length && (
+                                                    <p className="mt-4 text-gray-700 dark:text-gray-300">{translations.noBudgetPrompt || 'Start by creating your first budget.'}</p>
+                                                )}
                                             </CardContent>
                                         </Card>
-                                    ))}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    )}
+                                        <Card className="w-full max-w-4xl mx-auto">
+                                            <CardContent className="flex items-center justify-center h-64">
+                                                <p className="text-muted-foreground">{translations.noBudgetSelected || 'No budget selected. Create a new budget or select from your list.'}</p>
+                                            </CardContent>
+                                        </Card>
+                                    </>
+                                )
+                            )}
 
-                    {activeView === 'goals' && (
-                        <Goals translations={translations} />
-                    )}
+                            {activeView === 'budgets' && (
+                                <Card className="mt-8">
+                                    <CardHeader>
+                                        <CardTitle>{translations.yourBudgets || 'Your Budgets'}</CardTitle>
+                                        <CardDescription>{translations.selectBudget || 'Select a budget to view or manage.'}</CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                            {budgets.map((b) => (
+                                                <Card
+                                                    key={b.id}
+                                                    className={`cursor-pointer hover:border-primary`}
+                                                    onClick={() => handleBudgetSelect(b)}
+                                                >
+                                                    <CardHeader>
+                                                        <CardTitle>{b.name}</CardTitle>
+                                                        <CardDescription>{new Date(b.start_date).toLocaleDateString()} - {new Date(b.end_date).toLocaleDateString()}</CardDescription>
+                                                    </CardHeader>
+                                                    <CardContent>
+                                                        <p>{translations.totalAmount || 'Total Amount'}: {new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(b.total_amount)}</p>
+                                                    </CardContent>
+                                                </Card>
+                                            ))}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
 
-                    {activeView === 'notifications' && (
-                        <Notifications translations={translations} />
-                    )}
+                            {activeView === 'goals' && (
+                                <Goals translations={translations} />
+                            )}
 
-                    {activeView === 'forecasting' && (
-                        <Forecasting translations={translations} />
-                    )}
+                            {activeView === 'notifications' && (
+                                <Notifications translations={translations} />
+                            )}
 
-                    {activeView === 'transactions' && (
-                        <Transactions translations={translations} />
+                            {activeView === 'forecasting' && (
+                                <Forecasting translations={translations} />
+                            )}
+
+                            {activeView === 'transactions' && (
+                                <Transactions translations={translations} />
+                            )}
+
+                            {activeView === 'recurring-transactions' && (
+                                <RecurringTransactions translations={translations} />
+                            )}
+                        </>
                     )}
                 </div>
             </ResizablePanel>

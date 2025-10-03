@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from './ui/button';
-import { LayoutDashboard, Wallet, Target, Bell, LineChart, List } from 'lucide-react';
+import { LayoutDashboard, Wallet, Target, Bell, LineChart, List, Repeat } from 'lucide-react';
 
 const Sidebar = ({ activeView, setActiveView, setIsSidebarOpen, translations }) => {
     const handleViewChange = (view) => {
@@ -25,6 +25,10 @@ const Sidebar = ({ activeView, setActiveView, setIsSidebarOpen, translations }) 
                 <Button variant={activeView === 'transactions' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => handleViewChange('transactions')}>
                     <List className="mr-2 h-4 w-4" />
                     {translations.transactions || 'Transactions'}
+                </Button>
+                <Button variant={activeView === 'recurring-transactions' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => handleViewChange('recurring-transactions')}>
+                    <Repeat className="mr-2 h-4 w-4" />
+                    {translations.recurringTransactions || 'Recurring Transactions'}
                 </Button>
                 <Button variant={activeView === 'goals' ? 'secondary' : 'ghost'} className="w-full justify-start" onClick={() => handleViewChange('goals')}>
                     <Target className="mr-2 h-4 w-4" />

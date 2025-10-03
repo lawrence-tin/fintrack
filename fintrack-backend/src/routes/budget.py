@@ -3,12 +3,51 @@ import io
 import csv
 from fpdf import FPDF
 import openpyxl
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from src.models.user import db
 from src.models.budget import Budget, BudgetItem
+from src.models.recurring_transaction import RecurringTransaction
 from src.routes.auth import token_required
 
 budget_bp = Blueprint('budget', __name__)
+
+def calculate_recurring_amount(recurring_transaction, budget_start, budget_end):
+    """
+    Calculates the total amount of a recurring transaction within a given budget period.
+    """
+    total_amount = 0.0
+    current_date = recurring_transaction.start_date
+
+    # Ensure current_date starts within or before the budget period
+    if current_date < budget_start:
+        current_date = budget_start
+
+    while current_date <= budget_end and (recurring_transaction.end_date is None or current_date <= recurring_transaction.end_date):
+        # Only count if the transaction date falls within the budget period
+        if current_date >= budget_start and current_date <= budget_end:
+            total_amount += recurring_transaction.amount
+
+        if recurring_transaction.frequency == 'daily':
+            current_date += timedelta(days=1)
+        elif recurring_transaction.frequency == 'weekly':
+            current_date += timedelta(weeks=1)
+        elif recurring_transaction.frequency == 'monthly':
+            # Advance to the same day of the next month
+            # Handle end of month cases (e.g., Jan 31 -> Feb 28)
+            next_month = current_date.month % 12 + 1
+            next_year = current_date.year + (current_date.month // 12)
+            try:
+                current_date = date(next_year, next_month, current_date.day)
+            except ValueError:
+                # If day is too large for next month (e.g., Jan 31 -> Feb 28)
+                current_date = date(next_year, next_month, 1) + timedelta(days=-1) # Last day of next month
+                
+        elif recurring_transaction.frequency == 'yearly':
+            current_date = date(current_date.year + 1, current_date.month, current_date.day)
+        else:
+            # Unknown frequency, break loop
+            break
+    return total_amount
 
 def validate_budget_data(data):
     """Validate budget creation data."""
@@ -172,6 +211,42 @@ def create_budget(user_id):
             db.session.rollback()
             return jsonify({'error': 'Failed to commit budget to database', 'details': str(e)}), 500
         
+        # --- NEW LOGIC FOR RECURRING TRANSACTIONS --- 
+        print(f"Processing recurring transactions for budget ID: {budget.id}")
+        try:
+            recurring_transactions = RecurringTransaction.query.filter_by(user_id=user_id).all()
+            new_budget_items_from_recurring = []
+            print(f"Found {len(recurring_transactions)} recurring transactions for user {user_id}")
+
+            for rt in recurring_transactions:
+                print(f"  - Checking recurring transaction: {rt.description} (ID: {rt.id})")
+                print(f"    RT Start: {rt.start_date}, RT End: {rt.end_date}, Frequency: {rt.frequency}, Amount: {rt.amount}")
+                # Calculate amount for the new budget period
+                calculated_amount = calculate_recurring_amount(rt, budget.start_date, budget.end_date)
+                print(f"    Calculated amount for budget period ({budget.start_date} to {budget.end_date}): {calculated_amount}")
+
+                if calculated_amount > 0:
+                    recurring_budget_item = BudgetItem(
+                        budget_id=budget.id,
+                        name=f"Recurring: {rt.description}", # Prefix to distinguish
+                        expected_amount=calculated_amount,
+                        percentage=None # Not applicable for fixed amount from recurring
+                    )
+                    db.session.add(recurring_budget_item)
+                    new_budget_items_from_recurring.append(recurring_budget_item)
+                    print(f"    Added recurring budget item: {recurring_budget_item.name} with amount {calculated_amount}")
+            
+            if new_budget_items_from_recurring:
+                db.session.commit() # Commit the new budget items
+                print(f"Added {len(new_budget_items_from_recurring)} budget items from recurring transactions.")
+            else:
+                print("No new budget items generated from recurring transactions.")
+
+        except Exception as e:
+            print("Error processing recurring transactions for new budget:", e)
+            # This error should not rollback the main budget creation, but log it.
+            pass # For now, don't fail budget creation if recurring fails
+
         return jsonify(budget.to_dict()), 201
     
     except Exception as e:
